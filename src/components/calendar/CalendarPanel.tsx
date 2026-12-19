@@ -2,75 +2,69 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import { useCalendar } from "./CalendarContext";
+import DayTimeline from "./DayTimeline";
+import EventDots from "./EventDots";
+import {
+    changeMonth,
+    getMonthDates,
+    getWeekDates,
+    isSameDate,
+    toDateKey,
+} from "./dateUtils";
+import { useCalendarEvents } from "./events";
 import "./CalendarPanel.css";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 type CalendarView = "Month" | "Week" | "Day" | "Year";
 
-const today = new Date();
-
-const isSameDate = (date1: Date, date2: Date) =>
-    date1.getFullYear() === date2.getFullYear() &&
-    date1.getMonth() === date2.getMonth() &&
-    date1.getDate() === date2.getDate();
-
-const getMonthDates = (year: number, month: number) => {
-    const firstDayOffset =
-        (new Date(year, month, 1).getDay() + 6) % 7;
-
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    return Array.from(
-        { length: 42 },
-        (_, index) => {
-            const date = index - firstDayOffset + 1;
-
-            return date >= 1 && date <= daysInMonth ? date : null;
-        }
-    );
-};
-
-const changeMonth = (date: Date, amount: number) => {
-    const targetMonth = new Date(
-        date.getFullYear(),
-        date.getMonth() + amount,
-        1
-    );
-
-    const lastDay = new Date(
-        targetMonth.getFullYear(),
-        targetMonth.getMonth() + 1,
-        0
-    ).getDate();
-
-    return new Date(
-        targetMonth.getFullYear(),
-        targetMonth.getMonth(),
-        Math.min(date.getDate(), lastDay)
-    );
-};
-
-const getWeekDates = (date: Date) => {
-    const monday = new Date(date);
-    const dayOffset = (date.getDay() + 6) % 7;
-
-    monday.setDate(date.getDate() - dayOffset);
-
-    return Array.from({ length: 7 }, (_, index) => {
-        const current = new Date(monday);
-        current.setDate(monday.getDate() + index);
-        return current;
-    });
-};
-
 export default function CalendarPanel() {
+    const { today, selectedDate, selectDate } = useCalendar();
+
+    // Placeholder for the server render and first paint, until today is known.
+    if (!today || !selectedDate) {
+        return (
+            <Card className="calendar-panel" aria-busy="true">
+                <div className="panel-heading">
+                    <div>
+                        <h2>Calendar</h2>
+                        <p>Keep track of your schedule</p>
+                    </div>
+                </div>
+            </Card>
+        );
+    }
+
+    return (
+        <CalendarPanelContent
+            today={today}
+            selectedDate={selectedDate}
+            onSelectDate={selectDate}
+        />
+    );
+}
+
+interface CalendarPanelContentProps {
+    today: Date;
+    selectedDate: Date;
+    onSelectDate: (date: Date) => void;
+}
+
+function CalendarPanelContent({
+    today,
+    selectedDate,
+    onSelectDate,
+}: CalendarPanelContentProps) {
+    const { eventsByDate, toggleDone, deleteEvent } = useCalendarEvents();
+
+    // Month currently shown (the selected day itself lives in the shared context)
     const [currentDate, setCurrentDate] = useState(
-        new Date(today.getFullYear(), today.getMonth(), 1)
+        () => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
     );
 
-    const [selectedDate, setSelectedDate] = useState(today);
     const [activeView, setActiveView] = useState<CalendarView>("Month");
 
     const year = currentDate.getFullYear();
@@ -87,40 +81,35 @@ export default function CalendarPanel() {
         year: "numeric",
     });
 
+    const selectedEvents = eventsByDate.get(toDateKey(selectedDate)) ?? [];
+
     const selectDate = (date: Date) => {
-        setSelectedDate(date);
+        onSelectDate(date);
         setCurrentDate(new Date(date.getFullYear(), date.getMonth(), 1));
     };
 
     // Navigate according to the active calendar view.
     const navigateCalendar = (direction: number) => {
         if (activeView === "Month") {
-            const nextDate = changeMonth(selectedDate, direction);
-            selectDate(nextDate);
+            selectDate(changeMonth(selectedDate, direction));
             return;
         }
 
-        if (activeView === "Week") {
+        if (activeView === "Week" || activeView === "Day") {
+            const step = activeView === "Week" ? 7 : 1;
             const nextDate = new Date(selectedDate);
-            nextDate.setDate(nextDate.getDate() + direction * 7);
+            nextDate.setDate(nextDate.getDate() + direction * step);
             selectDate(nextDate);
             return;
         }
 
-        if (activeView === "Day") {
-            const nextDate = new Date(selectedDate);
-            nextDate.setDate(nextDate.getDate() + direction);
-            selectDate(nextDate);
-            return;
-        }
+        // Year view: 12 months, with the day clamped (29 Feb -> 28 Feb).
+        selectDate(changeMonth(selectedDate, direction * 12));
+    };
 
-        const nextDate = new Date(
-            currentDate.getFullYear() + direction,
-            selectedDate.getMonth(),
-            selectedDate.getDate()
-        );
-
-        selectDate(nextDate);
+    const countLabel = (date: Date) => {
+        const count = eventsByDate.get(toDateKey(date))?.length ?? 0;
+        return count > 0 ? `, ${count} ${count === 1 ? "item" : "items"}` : "";
     };
 
     const monthDates = getMonthDates(year, month);
@@ -136,6 +125,15 @@ export default function CalendarPanel() {
                 </div>
 
                 <div className="calendar-controls">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => selectDate(today)}
+                        disabled={isSameDate(selectedDate, today)}
+                    >
+                        Today
+                    </Button>
+
                     <button
                         className="icon-button"
                         onClick={() => navigateCalendar(-1)}
@@ -231,10 +229,13 @@ export default function CalendarPanel() {
                                         ? "calendar-date-selected"
                                         : ""
                                     }`}
-                                aria-label={dateObject.toDateString()}
+                                aria-label={`${dateObject.toDateString()}${countLabel(dateObject)}`}
                                 aria-pressed={isSelected}
                             >
                                 {date}
+                                <EventDots
+                                    events={eventsByDate.get(toDateKey(dateObject))}
+                                />
                             </button>
                         );
                     })}
@@ -257,6 +258,7 @@ export default function CalendarPanel() {
                                         : ""
                                     }`}
                                 onClick={() => selectDate(date)}
+                                aria-label={`${date.toDateString()}${countLabel(date)}`}
                                 aria-pressed={isSelected}
                             >
                                 <span>
@@ -265,6 +267,11 @@ export default function CalendarPanel() {
                                     })}
                                 </span>
                                 <strong>{date.getDate()}</strong>
+                                <span className="calendar-week-dots">
+                                    <EventDots
+                                        events={eventsByDate.get(toDateKey(date))}
+                                    />
+                                </span>
                             </button>
                         );
                     })}
@@ -274,19 +281,25 @@ export default function CalendarPanel() {
             {/* DAY VIEW */}
             {activeView === "Day" && (
                 <div className="calendar-day-view">
-                    <div className="calendar-day-number">
-                        {selectedDate.getDate()}
+                    <div className="calendar-day-header">
+                        <div className="calendar-day-number">
+                            {selectedDate.getDate()}
+                        </div>
+
+                        <h4>
+                            {selectedDate.toLocaleDateString("en-US", {
+                                weekday: "long",
+                                month: "long",
+                                year: "numeric",
+                            })}
+                        </h4>
                     </div>
 
-                    <h4>
-                        {selectedDate.toLocaleDateString("en-US", {
-                            weekday: "long",
-                            month: "long",
-                            year: "numeric",
-                        })}
-                    </h4>
-
-                    <p>Your schedule for this day will appear here.</p>
+                    <DayTimeline
+                        events={selectedEvents}
+                        onToggle={toggleDone}
+                        onDelete={deleteEvent}
+                    />
                 </div>
             )}
 
@@ -316,7 +329,7 @@ export default function CalendarPanel() {
                                         );
 
                                         setCurrentDate(newMonth);
-                                        setSelectedDate(newSelectedDate);
+                                        onSelectDate(newSelectedDate);
                                         setActiveView("Month");
                                     }}
                                 >
@@ -356,6 +369,10 @@ export default function CalendarPanel() {
                                             selectedDate
                                         );
 
+                                        const hasEvents = eventsByDate.has(
+                                            toDateKey(dateObject)
+                                        );
+
                                         return (
                                             <button
                                                 key={dateIndex}
@@ -365,12 +382,15 @@ export default function CalendarPanel() {
                                                     } ${isSelected
                                                         ? "calendar-date-selected"
                                                         : ""
+                                                    } ${hasEvents
+                                                        ? "calendar-mini-date-has-events"
+                                                        : ""
                                                     }`}
                                                 onClick={() => {
                                                     selectDate(dateObject);
                                                     setActiveView("Month");
                                                 }}
-                                                aria-label={dateObject.toDateString()}
+                                                aria-label={`${dateObject.toDateString()}${countLabel(dateObject)}`}
                                             >
                                                 {date}
                                             </button>
@@ -393,7 +413,7 @@ export default function CalendarPanel() {
                 </span>
             </div>
 
-            {/* Selected date */}
+            {/* Selected date (tasks and events are managed in Daily Tasks) */}
             <p className="selected-date-label">
                 Selected date: {selectedDateLabel}
             </p>

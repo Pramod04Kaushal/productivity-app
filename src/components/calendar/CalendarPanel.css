@@ -13,13 +13,14 @@
     background: transparent;
     font-family: inherit;
     font-size: 12px;
-    color: var(--foreground);
+    color: var(--text-primary);
     cursor: pointer;
+    position: relative;
     transition: background 0.2s ease, color 0.2s ease;
 }
 
 .calendar-date:hover {
-    background: var(--muted);
+    background: var(--surface-secondary);
 }
 
 .calendar-date-today {
@@ -69,8 +70,8 @@
     min-height: 100px;
     border: 1px solid var(--border);
     border-radius: 10px;
-    background: var(--card);
-    color: var(--foreground);
+    background: var(--surface);
+    color: var(--text-primary);
     font-family: inherit;
     cursor: pointer;
     transition: background 0.2s ease;
@@ -78,7 +79,7 @@
 
 .calendar-week-day span {
     font-size: 11px;
-    color: var(--muted-foreground);
+    color: var(--text-secondary);
 }
 
 .calendar-week-day strong {
@@ -87,7 +88,7 @@
 }
 
 .calendar-week-day:hover {
-    background: var(--muted);
+    background: var(--surface-secondary);
 }
 
 /* ========================================
@@ -97,41 +98,38 @@
 .calendar-day-view {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 250px;
-    padding: 24px;
-    text-align: center;
+    gap: 16px;
+    padding: 16px;
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: var(--card);
+    background: var(--surface);
+}
+
+.calendar-day-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .calendar-day-number {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 64px;
-    height: 64px;
-    margin-bottom: 16px;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: var(--primary-light);
     color: var(--primary);
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 600;
 }
 
-.calendar-day-view h4 {
+.calendar-day-header h4 {
     margin: 0;
     font-size: 15px;
     font-weight: 600;
-    color: var(--foreground);
-}
-
-.calendar-day-view p {
-    margin: 8px 0 0;
-    font-size: 12px;
-    color: var(--muted-foreground);
+    color: var(--text-primary);
 }
 
 /* ========================================
@@ -156,7 +154,7 @@
     margin-bottom: 12px;
     border: none;
     background: transparent;
-    color: var(--foreground);
+    color: var(--text-primary);
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -180,10 +178,11 @@
     min-width: 0;
     height: 22px;
     font-size: 9px;
-    color: var(--muted-foreground);
+    color: var(--text-secondary);
 }
 
 .calendar-mini-date {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -194,14 +193,14 @@
     border: none;
     border-radius: 50%;
     background: transparent;
-    color: var(--foreground);
+    color: var(--text-primary);
     font-family: inherit;
     font-size: 9px;
     cursor: pointer;
 }
 
 .calendar-mini-date:hover {
-    background: var(--muted);
+    background: var(--surface-secondary);
 }
 
 .calendar-mini-date.calendar-date-today {
@@ -218,6 +217,139 @@
 .calendar-mini-date.calendar-date-today.calendar-date-selected {
     background: var(--primary);
     color: white;
+}
+
+/* ========================================
+   EVENT MARKERS
+======================================== */
+
+.calendar-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.calendar-date .calendar-dots {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.calendar-dot {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+.calendar-dot-task {
+    background: var(--primary);
+}
+
+.calendar-dot-event {
+    background: var(--success);
+}
+
+.calendar-week-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 6px;
+}
+
+.calendar-mini-date-has-events::after {
+    content: "";
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    transform: translateX(-50%);
+}
+
+/* ========================================
+   EVENTS: LIST, TIMELINE, FORM
+======================================== */
+
+.calendar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 12px;
+}
+
+.calendar-item-task {
+    border-left-color: var(--primary);
+}
+
+.calendar-item-event {
+    border-left-color: var(--success);
+}
+
+.calendar-item-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-primary);
+}
+
+.calendar-item-time {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.calendar-item-done .calendar-item-title {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.calendar-timeline {
+    display: flex;
+    flex-direction: column;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.calendar-timeline-row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 10px;
+    min-height: 36px;
+    border-top: 1px solid var(--border);
+}
+
+.calendar-timeline-row:first-child {
+    border-top: none;
+}
+
+.calendar-timeline-hour {
+    padding-top: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.calendar-timeline-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px 0;
+}
+
+.calendar-item input[type="checkbox"] {
+    accent-color: var(--primary);
 }
 
 /* ========================================
@@ -275,4 +407,13 @@
     .calendar-week-day strong {
         font-size: 13px;
     }
+}
+/* ========================================
+   SELECTED DATE LABEL
+======================================== */
+
+.selected-date-label {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: var(--text-secondary);
 }

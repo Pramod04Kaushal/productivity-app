@@ -1,0 +1,43 @@
+.calendar-event-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--background);
+}
+
+.calendar-event-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* The title takes the full row; the other fields share rows below it. */
+.calendar-event-fields > :first-child {
+    grid-column: 1 / -1;
+}
+
+.calendar-event-form .input-label {
+    font-size: 11px;
+}
+
+.calendar-event-form .input-field {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 12px;
+}
+
+.calendar-form-error {
+    margin: 0;
+    font-size: 12px;
+    color: var(--danger);
+}
+
+.calendar-event-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

@@ -1,67 +1,158 @@
+"use client";
 
-import { Plus, Circle, CheckCircle2, Target } from "lucide-react";
+import { useState } from "react";
+import { Plus, Circle, CheckCircle2, Target, Trash2, X } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
+import { useCalendar } from "@/components/calendar/CalendarContext";
+import { isSameDate, toDateKey } from "@/components/calendar/dateUtils";
+import EventForm from "@/components/calendar/EventForm";
+import { useCalendarEvents } from "@/components/calendar/events";
+import "./DailyOverview.css";
 
-const tasks = [
-    { title: "Work on productivity website", priority: "High", done: false },
-    { title: "Practise English speaking", priority: "Medium", done: false },
-    { title: "Complete project documentation", priority: "Low", done: true },
-];
+const priorityVariant = {
+    high: "danger",
+    medium: "warning",
+    low: "default",
+} as const;
+
+const priorityLabel = {
+    high: "High",
+    medium: "Medium",
+    low: "Low",
+} as const;
 
 export default function DailyOverview() {
+    const { today, selectedDate } = useCalendar();
+    const { eventsByDate, addEvent, toggleDone, deleteEvent } =
+        useCalendarEvents();
+    const [showForm, setShowForm] = useState(false);
+
+    const isToday = today && selectedDate ? isSameDate(today, selectedDate) : true;
+
+    const items = selectedDate
+        ? eventsByDate.get(toDateKey(selectedDate)) ?? []
+        : [];
+
+    const tasks = items.filter((item) => item.kind === "task");
+    const completed = tasks.filter((task) => task.done).length;
+    const progress = tasks.length === 0 ? 0 : (completed / tasks.length) * 100;
+
+    const subtitle =
+        isToday || !selectedDate
+            ? "Your tasks for today"
+            : `Tasks for ${selectedDate.toLocaleDateString("en-US", {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+            })}`;
+
     return (
         <div className="daily-overview">
             <Card className="daily-tasks-card">
                 <div className="panel-heading">
                     <div>
                         <h2>Daily Tasks</h2>
-                        <p>Your tasks for today</p>
+                        <p>{subtitle}</p>
                     </div>
 
-                    <button className="small-add-button" aria-label="Add task">
-                        <Plus size={18} />
+                    <button
+                        className="small-add-button"
+                        aria-label={showForm ? "Close add form" : "Add task"}
+                        aria-expanded={showForm}
+                        disabled={!selectedDate}
+                        onClick={() => setShowForm((open) => !open)}
+                    >
+                        {showForm ? <X size={18} /> : <Plus size={18} />}
                     </button>
                 </div>
 
                 <div className="task-progress">
                     <div>
                         <span>Daily progress</span>
-                        <strong>1 of 3 completed</strong>
+                        <strong>
+                            {completed} of {tasks.length} completed
+                        </strong>
                     </div>
 
                     <div className="progress-track">
-                        <div className="progress-fill" />
+                        <div
+                            className="progress-fill"
+                            style={{ width: `${progress}%` }}
+                        />
                     </div>
                 </div>
 
                 <div className="task-list">
-                    {tasks.map((task) => (
-                        <div className="task-item" key={task.title}>
-                            {task.done ? (
-                                <CheckCircle2 size={19} className="task-completed-icon" />
+                    {items.length === 0 && (
+                        <p className="task-empty">
+                            Nothing scheduled for this day.
+                        </p>
+                    )}
+
+                    {items.map((item) => (
+                        <div className="task-item" key={item.id}>
+                            {item.kind === "task" ? (
+                                <button
+                                    type="button"
+                                    className="task-row-toggle"
+                                    onClick={() => toggleDone(item.id)}
+                                    aria-label={`Mark "${item.title}" as ${item.done ? "not done" : "done"
+                                        }`}
+                                >
+                                    {item.done ? (
+                                        <CheckCircle2
+                                            size={19}
+                                            className="task-completed-icon"
+                                        />
+                                    ) : (
+                                        <Circle
+                                            size={19}
+                                            className="task-circle-icon"
+                                        />
+                                    )}
+                                </button>
                             ) : (
-                                <Circle size={19} className="task-circle-icon" />
+                                <i
+                                    className="task-event-dot"
+                                    aria-label="Event"
+                                    role="img"
+                                />
                             )}
 
-                            <span className={task.done ? "task-done" : ""}>
-                                {task.title}
+                            <span className={item.done ? "task-done" : ""}>
+                                {item.title}
                             </span>
 
-                            <Badge
-                                variant={
-                                    task.priority === "High"
-                                        ? "danger"
-                                        : task.priority === "Medium"
-                                            ? "warning"
-                                            : "default"
-                                }
+                            {item.time && (
+                                <span className="task-time">{item.time}</span>
+                            )}
+
+                            {item.priority && (
+                                <Badge variant={priorityVariant[item.priority]}>
+                                    {priorityLabel[item.priority]}
+                                </Badge>
+                            )}
+
+                            <button
+                                type="button"
+                                className="task-row-delete"
+                                onClick={() => deleteEvent(item.id)}
+                                aria-label={`Delete "${item.title}"`}
                             >
-                                {task.priority}
-                            </Badge>
+                                <Trash2 size={14} />
+                            </button>
                         </div>
                     ))}
                 </div>
+
+                {showForm && selectedDate && (
+                    <EventForm
+                        date={selectedDate}
+                        onAdd={addEvent}
+                        onCancel={() => setShowForm(false)}
+                    />
+                )}
             </Card>
 
             <Card className="daily-goals-card">
