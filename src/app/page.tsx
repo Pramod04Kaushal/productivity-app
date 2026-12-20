@@ -1,6 +1,6 @@
 
 import AppShell from "@/components/layout/AppShell";
-import { CalendarProvider } from "@/components/calendar/CalendarContext";
+import { CalendarProvider } from "@/context/CalendarContext";
 import CalendarPanel from "@/components/calendar/CalendarPanel";
 import DailyOverview from "@/components/dashboard/DailyOverview";
 

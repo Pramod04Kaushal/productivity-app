@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Plus, Circle, CheckCircle2, Target, Trash2, X } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
-import { useCalendar } from "@/components/calendar/CalendarContext";
+import { useCalendar } from "@/context/CalendarContext";
 import { isSameDate, toDateKey } from "@/components/calendar/dateUtils";
 import EventForm from "@/components/calendar/EventForm";
 import { useCalendarEvents } from "@/components/calendar/events";
