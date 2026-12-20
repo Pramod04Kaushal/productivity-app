@@ -1,5 +1,6 @@
 
 import { Menu, Search, Bell, Plus } from "lucide-react";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 interface HeaderProps {
     onMenuClick: () => void;
@@ -30,6 +31,8 @@ export default function Header({ onMenuClick }: HeaderProps) {
                 <button className="icon-button" aria-label="Notifications">
                     <Bell size={19} />
                 </button>
+
+                <ThemeToggle />
 
                 <button className="header-add-button">
                     <Plus size={18} />

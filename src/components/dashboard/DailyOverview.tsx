@@ -1,8 +1,8 @@
+
 "use client";
 
 import { useState } from "react";
 import { Plus, Circle, CheckCircle2, Target, Trash2, X } from "lucide-react";
-import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import { useCalendar } from "@/context/CalendarContext";
 import { isSameDate, toDateKey } from "@/components/calendar/dateUtils";
@@ -26,9 +26,12 @@ export default function DailyOverview() {
     const { today, selectedDate } = useCalendar();
     const { eventsByDate, addEvent, toggleDone, deleteEvent } =
         useCalendarEvents();
+
     const [showForm, setShowForm] = useState(false);
 
-    const isToday = today && selectedDate ? isSameDate(today, selectedDate) : true;
+    const isToday = today && selectedDate
+        ? isSameDate(today, selectedDate)
+        : true;
 
     const items = selectedDate
         ? eventsByDate.get(toDateKey(selectedDate)) ?? []
@@ -36,7 +39,10 @@ export default function DailyOverview() {
 
     const tasks = items.filter((item) => item.kind === "task");
     const completed = tasks.filter((task) => task.done).length;
-    const progress = tasks.length === 0 ? 0 : (completed / tasks.length) * 100;
+
+    const progress = tasks.length === 0
+        ? 0
+        : (completed / tasks.length) * 100;
 
     const subtitle =
         isToday || !selectedDate
@@ -49,7 +55,10 @@ export default function DailyOverview() {
 
     return (
         <div className="daily-overview">
-            <Card className="daily-tasks-card">
+
+            {/* DAILY TASKS */}
+            <section className="daily-tasks-card">
+
                 <div className="panel-heading">
                     <div>
                         <h2>Daily Tasks</h2>
@@ -125,7 +134,9 @@ export default function DailyOverview() {
                             </span>
 
                             {item.time && (
-                                <span className="task-time">{item.time}</span>
+                                <span className="task-time">
+                                    {item.time}
+                                </span>
                             )}
 
                             {item.priority && (
@@ -153,9 +164,12 @@ export default function DailyOverview() {
                         onCancel={() => setShowForm(false)}
                     />
                 )}
-            </Card>
 
-            <Card className="daily-goals-card">
+            </section>
+
+            {/* DAILY GOALS */}
+            <section className="daily-goals-card">
+
                 <div className="panel-heading">
                     <div>
                         <h2>Daily Goals</h2>
@@ -169,12 +183,15 @@ export default function DailyOverview() {
                     <Target size={27} />
                     <p>No goals added yet</p>
                     <span>Start by creating your first daily goal.</span>
+
                     <button className="goal-add-button">
                         <Plus size={15} />
                         Add a goal
                     </button>
                 </div>
-            </Card>
+
+            </section>
+
         </div>
     );
 }

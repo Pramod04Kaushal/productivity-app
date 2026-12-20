@@ -1,17 +1,25 @@
+/* ========================================
+   CALENDAR PANEL — INTEGRATED DASHBOARD
+======================================== */
+
 .calendar-panel {
     width: 100%;
     height: 100%;
     min-height: 650px;
     display: flex;
     flex-direction: column;
-    background: #121212;
-    color: #e8eaed;
-    border: 1px solid #303134;
-    border-radius: 24px;
+    background: transparent;
+    color: var(--text-primary);
+    border: none;
+    border-radius: 0;
     overflow: hidden;
+    box-shadow: none;
+    transition: color 0.2s ease;
 }
 
-/* Toolbar */
+/* ========================================
+   TOOLBAR
+======================================== */
 
 .calendar-toolbar {
     min-height: 76px;
@@ -20,7 +28,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    border-bottom: 1px solid #303134;
+    background: transparent;
+    border-bottom: 1px solid var(--border);
 }
 
 .calendar-toolbar-left,
@@ -32,19 +41,20 @@
 
 .calendar-today-btn {
     padding: 9px 22px;
-    border: 1px solid #5f6368;
+    border: 1px solid var(--border-strong);
     border-radius: 24px;
     background: transparent;
-    color: #e8eaed;
+    color: var(--text-primary);
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: all 0.2s ease;
 }
 
 .calendar-today-btn:hover,
 .calendar-nav-btn:hover {
-    background: #303134;
+    background: var(--surface-secondary);
+    color: var(--primary);
 }
 
 .calendar-navigation {
@@ -61,15 +71,16 @@
     border: none;
     border-radius: 50%;
     background: transparent;
-    color: #bdc1c6;
+    color: var(--text-secondary);
     cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .calendar-month-title {
     margin: 0;
-    color: #e8eaed;
+    color: var(--text-primary);
     font-size: 22px;
-    font-weight: 400;
+    font-weight: 500;
     white-space: nowrap;
 }
 
@@ -78,33 +89,38 @@
     align-items: center;
     gap: 10px;
     padding: 9px 18px;
-    border: 1px solid #5f6368;
+    border: 1px solid var(--border);
     border-radius: 8px;
-    color: #e8eaed;
+    background: transparent;
+    color: var(--text-primary);
     font-size: 14px;
 }
 
-/* Weekday headings */
+/* ========================================
+   WEEKDAY HEADINGS
+======================================== */
 
 .calendar-weekdays {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     min-height: 42px;
-    background: #171717;
-    border-bottom: 1px solid #303134;
+    background: var(--surface-secondary);
+    border-bottom: 1px solid var(--border);
 }
 
 .calendar-weekday {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #bdc1c6;
+    color: var(--text-secondary);
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.3px;
 }
 
-/* Calendar grid */
+/* ========================================
+   CALENDAR GRID
+======================================== */
 
 .calendar-grid {
     flex: 1;
@@ -112,6 +128,7 @@
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     grid-auto-rows: minmax(100px, 1fr);
+    background: transparent;
 }
 
 .calendar-day {
@@ -122,12 +139,12 @@
     justify-content: center;
     padding: 9px 6px;
     border: none;
-    border-right: 1px solid #303134;
-    border-bottom: 1px solid #303134;
-    background: #121212;
-    color: #e8eaed;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-primary);
     cursor: pointer;
-    transition: background 0.15s;
+    transition: background-color 0.15s ease;
 }
 
 .calendar-day:nth-child(7n) {
@@ -135,7 +152,7 @@
 }
 
 .calendar-day:hover {
-    background: #202124;
+    background: var(--calendar-cell-hover);
 }
 
 .calendar-date-number {
@@ -147,39 +164,64 @@
     border-radius: 50%;
     font-size: 12px;
     font-weight: 500;
+    transition: all 0.2s ease;
 }
 
-/* Previous and next month dates */
+/* ========================================
+   PREVIOUS / NEXT MONTH DATES
+======================================== */
 
 .calendar-day.outside-month {
-    color: #777b80;
+    color: var(--text-muted);
 }
 
-/* Today's date */
+.calendar-day.outside-month .calendar-date-number {
+    opacity: 0.65;
+}
+
+/* ========================================
+   TODAY
+======================================== */
 
 .calendar-day.is-today .calendar-date-number {
-    background: #8ab4f8;
-    color: #202124;
+    background: var(--primary);
+    color: #FFFFFF;
     font-weight: 700;
 }
 
-/* Selected date */
+/* ========================================
+   SELECTED DATE
+======================================== */
 
 .calendar-day.is-selected:not(.is-today) {
-    background: #1c2635;
+    background: var(--calendar-selected);
 }
 
 .calendar-day.is-selected:not(.is-today) .calendar-date-number {
-    background: #4285f4;
-    color: #ffffff;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-weight: 700;
 }
 
-/* Responsive layout */
+/* ========================================
+   FOCUS ACCESSIBILITY
+======================================== */
+
+.calendar-day:focus-visible,
+.calendar-today-btn:focus-visible,
+.calendar-nav-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+    z-index: 1;
+}
+
+/* ========================================
+   RESPONSIVE LAYOUT
+======================================== */
 
 @media (max-width: 768px) {
     .calendar-panel {
         min-height: 550px;
-        border-radius: 14px;
     }
 
     .calendar-toolbar {
@@ -225,5 +267,11 @@
 
     .calendar-grid {
         grid-auto-rows: minmax(60px, 1fr);
+    }
+
+    .calendar-date-number {
+        width: 23px;
+        height: 23px;
+        font-size: 11px;
     }
 }
